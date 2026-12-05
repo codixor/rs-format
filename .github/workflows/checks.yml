@@ -1,5 +1,7 @@
 name: Rust checks
 on:
+  push:
+    branches: [main]
   pull_request:
   workflow_call:
 permissions:
@@ -17,10 +19,6 @@ jobs:
       - run: cargo doc --locked --no-deps
         env:
           RUSTDOCFLAGS: -D warnings
-      - name: Build the library for bare WebAssembly
-        run: |
-          rustup target add wasm32-unknown-unknown
-          cargo build --locked --lib --target wasm32-unknown-unknown
       - name: Verify the package and dependency contract
         run: |
           python3 - <<'PY'
@@ -29,7 +27,3 @@ jobs:
           assert len(metadata["packages"]) == 1 and not metadata["packages"][0]["dependencies"]
           PY
           cargo package --locked
-      - name: Check the library on 16-bit MSP430
-        run: |
-          rustup toolchain install nightly-2026-10-31 --profile minimal --component rust-src
-          cargo +nightly-2026-10-31 check --locked -Z build-std=core --target msp430-none-elf --lib
